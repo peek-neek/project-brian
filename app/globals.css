@@ -218,9 +218,76 @@ html.lenis body {
     transform: translate3d(0, var(--parallax, 12%), 0);
   }
 }
+/* Depth hero — the photo, the giant name and the skyline cut-out share one
+   3:2 box that covers the stage like object-cover, so every layer uses the
+   photo's own coordinates and the buildings always line up with the photo.
+   All cq units resolve against .hero-stage. */
+.hero-stage {
+  container: hero-stage / size;
+}
+.hero-box {
+  --bw: max(100cqw, 150cqh);
+  --bh: max(100cqh, 66.6667cqw);
+  /* Focus point: keep x 58% / y 38% of the photo near the stage centre */
+  --fx: 0.58;
+  --bl: clamp(calc(100cqw - var(--bw)), calc(50cqw - var(--fx) * var(--bw)), 0px);
+  --bt: clamp(calc(100cqh - var(--bh)), calc(50cqh - 0.38 * var(--bh)), 0px);
+  position: absolute;
+  width: var(--bw);
+  height: var(--bh);
+  left: var(--bl);
+  top: var(--bt);
+}
+/* Wide screens: one line across the photo in photo units, baseline just
+   under the roofline so the roofs and the clock tower sit in front of it */
+.hero-name-wide {
+  position: absolute;
+  /* Fit the visible window: between 4:3 and 3:2 the box is wider than the
+     screen, so set position and size from the window, not the box. At 3:2
+     and wider both are the same, so the photo alignment holds. */
+  left: calc(var(--bl) * -1 + 3cqw);
+  width: 94cqw;
+  bottom: 64.5%;
+  font-size: min(calc(var(--bw) * 0.113), calc(94cqw / 8.32));
+}
+/* Tall screens: the tower is too wide to cut through a phone-sized name, so
+   the photo shifts until the tower stands at the right edge (photo x 72.5–80%,
+   with a sliver of its right side cropped) and the name stacks on two
+   centred lines. "MACISAAC" is sized so its last letter just tucks behind
+   the tower, and the baseline sits on the roofline. */
+.hero-name-tall {
+  position: absolute;
+  left: calc(var(--bl) * -1);
+  width: 100cqw;
+  bottom: 66.5%;
+  /* Width rule tucks the last letter behind the tower; the height cap keeps
+     the two lines clear of the header on squarish tablet windows. */
+  font-size: min(calc((100cqw - 0.078 * var(--bw)) / 4.95), calc(var(--bh) * 0.115));
+  display: none;
+}
+@container hero-stage (aspect-ratio < 4 / 3) {
+  .hero-box {
+    /* Tower's right edge lands 1.6% of the photo width past the screen edge */
+    --bl: clamp(calc(100cqw - var(--bw)), calc(100cqw - 0.784 * var(--bw)), 0px);
+  }
+  .hero-name-wide {
+    display: none;
+  }
+  .hero-name-tall {
+    display: block;
+  }
+}
+
 @keyframes hero-bg-drift {
   to {
     transform: translate3d(0, 18%, 0);
+  }
+}
+/* The name sinks faster than the photo, so it slides down behind the
+   buildings on scroll and climbs back out on the way up */
+@keyframes hero-name-sink {
+  to {
+    transform: translate3d(0, 16%, 0);
   }
 }
 @keyframes hero-content-drift {
@@ -272,6 +339,7 @@ html.lenis body {
       animation-range: cover;
     }
     .hero-bg-parallax,
+    .hero-name-parallax,
     .hero-content-parallax {
       animation-timing-function: linear;
       animation-fill-mode: both;
@@ -280,6 +348,9 @@ html.lenis body {
     }
     .hero-bg-parallax {
       animation-name: hero-bg-drift;
+    }
+    .hero-name-parallax {
+      animation-name: hero-name-sink;
     }
     .hero-content-parallax {
       animation-name: hero-content-drift;

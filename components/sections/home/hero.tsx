@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { motion } from "motion/react"
@@ -8,195 +9,312 @@ import {
   Calendar03Icon,
   Call02Icon,
   Mail01Icon,
-  StarIcon,
 } from "@hugeicons/core-free-icons"
 
 import { RevealText } from "@/components/motion/reveal-text"
 import { RotatingWord } from "@/components/motion/rotating-word"
-import { Laurel } from "@/components/shared/laurel"
+import { ButtonLink } from "@/components/shared/button-link"
 import { buttonVariants } from "@/components/ui/button"
 import { agent } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 
 const ease = [0.16, 1, 0.3, 1] as const
 
-export function Hero() {
-  return (
-    <section className="relative isolate overflow-hidden bg-ink text-white">
-      {/* Background photo: slow zoom-in on load (Motion) + compositor-driven
-          parallax on scroll (CSS scroll timeline, smooth on phones) */}
-      <div className="hero-bg-parallax absolute inset-0 -z-20">
-        <motion.div
-          initial={{ scale: 1.18, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 2.2, ease }}
-          className="absolute inset-0"
-        >
-          <Image
-            src="/images/house-10.jpg"
-            alt="A modern family home lit up at dusk"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-[70%_50%]"
-          />
-        </motion.div>
-      </div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/10" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-transparent to-ink/60" />
-      <div aria-hidden className="bg-grid-dark absolute inset-0 -z-10" />
+/** Both layers are 2400×1602 (3:2) — the cut-out is the photo with the sky removed. */
+const PHOTO = "/images/brampton-city-hall-2021.jpg"
+const CUTOUT = "/images/brampton-city-hall-2021-cutout.png"
+/** The 3:2 box is 150% of the stage height on tall screens, full width on wide ones. */
+const SIZES = "(max-aspect-ratio: 3/2) 150vh, 100vw"
 
-      <div className="hero-content-parallax container-x relative pt-32 pb-10 sm:pt-40 lg:pt-48">
-        <div className="max-w-4xl">
+/**
+ * Depth hero: sky photo → giant name → skyline cut-out, all in one 3:2 box
+ * (see .hero-box in globals.css), so the name sits behind Brampton City Hall
+ * and the clock tower slices through it.
+ */
+export function Hero() {
+  // Hold the stage back until BOTH layers have loaded, otherwise the name
+  // flashes in front of the buildings before the cut-out arrives.
+  const [loaded, setLoaded] = useState(0)
+  const [timedOut, setTimedOut] = useState(false)
+  const ready = loaded >= 2 || timedOut
+  const onLoad = () => setLoaded((n) => n + 1)
+
+  // Never leave the stage blank on a slow or failed load
+  useEffect(() => {
+    const id = window.setTimeout(() => setTimedOut(true), 3500)
+    return () => window.clearTimeout(id)
+  }, [])
+
+  const fullName = `${agent.firstName} ${agent.lastName}`
+
+  return (
+    <section className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-ink text-white">
+      {/* ── Stage ─────────────────────────────────────────────── */}
+      <div className="hero-stage absolute inset-x-0 top-0 -z-10 h-svh overflow-hidden">
+        <div className="hero-bg-parallax absolute inset-0">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: ready ? 1 : 0 }}
+            transition={{ duration: 1.4, ease }}
+            className="hero-box"
+          >
+            {/* 1. Photo */}
+            <Image
+              src={PHOTO}
+              alt="Brampton City Hall and its clock tower at Main and Wellington on a summer day"
+              fill
+              preload
+              sizes={SIZES}
+              onLoad={onLoad}
+              className="object-cover"
+            />
+            {/* Sky grade — only the sky shows it, the cut-out covers the buildings */}
+            <div
+              aria-hidden
+              className="absolute inset-0 mix-blend-multiply"
+              style={{
+                background:
+                  "linear-gradient(to bottom, #2b4f86 0%, #3f6fae 30%, #5b8fc9 50%, #9fc2e4 78%)",
+              }}
+            />
+
+            {/* 2. Giant name — rises from behind the roofline on load, then sinks
+                back behind it as you scroll (wrapper carries the scroll parallax
+                so it never fights Motion's entrance transform) */}
+            <div className="hero-name-parallax absolute inset-0">
+              <motion.p
+                initial={{ y: "45%", opacity: 0 }}
+                animate={ready ? { y: "0%", opacity: 1 } : undefined}
+                transition={{ duration: 1.6, delay: 0.35, ease }}
+                className="hero-name-wide text-center leading-[0.73] font-bold tracking-[-0.045em] whitespace-nowrap text-white uppercase"
+              >
+                {fullName}
+              </motion.p>
+              <motion.p
+                initial={{ y: "35%", opacity: 0 }}
+                animate={ready ? { y: "0%", opacity: 1 } : undefined}
+                transition={{ duration: 1.6, delay: 0.35, ease }}
+                className="hero-name-tall text-center leading-[0.86] font-bold tracking-[-0.045em] text-white uppercase"
+              >
+                <span className="block">{agent.firstName}</span>
+                <span className="block">{agent.lastName}</span>
+              </motion.p>
+            </div>
+
+            {/* 3. Skyline cut-out — identical box, identical transform */}
+            <Image
+              src={CUTOUT}
+              alt=""
+              fill
+              preload
+              sizes={SIZES}
+              onLoad={onLoad}
+              className="object-cover"
+            />
+          </motion.div>
+        </div>
+
+        {/* Legibility: header at the top, copy at the bottom */}
+        <div
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-ink/50 to-transparent"
+        />
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, delay: 0.2, ease }}
+          className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-ink via-ink/75 to-transparent"
+        />
+      </div>
+
+      {/* ── Copy + contact ───────────────────────────────────── */}
+      <div className="hero-content-parallax container-x relative grid gap-6 pt-[44svh] pb-6 sm:gap-8 sm:pb-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16 lg:pt-[44svh]">
+        <div className="max-w-2xl">
+          {/* <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.6, ease }}
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[13px] font-medium tracking-tight backdrop-blur-md sm:text-sm"
+          >
+            <span className="size-1.5 rounded-full bg-brand" />
+            Your local {agent.title} in {agent.city} & the GTA
+          </motion.p> */}
+
           <h1
             aria-label={`Find your place in ${agent.heroCities.join(", ")}`}
-            className="text-display text-white"
+            className="text-h2 mt-4 text-white sm:mt-5"
           >
-            <RevealText as="span" onMount delay={0.25} text="Find Your Place" className="block" />
+            <RevealText
+              as="span"
+              onMount
+              delay={0.7}
+              text="Find your place"
+              className="block"
+            />
             <span className="block whitespace-nowrap">
-              <RevealText as="span" onMount delay={0.4} text="in" />{" "}
-              <RotatingWord words={agent.heroCities} suffix="." initialDelay={0.5} />
+              <RevealText as="span" onMount delay={0.8} text="in" />{" "}
+              <RotatingWord
+                words={agent.heroCities}
+                suffix="."
+                initialDelay={0.85}
+              />
             </span>
           </h1>
+
           <motion.p
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.75, ease }}
-            className="mt-6 max-w-2xl text-base/relaxed text-white/85 sm:mt-8 sm:text-lg/relaxed"
+            transition={{ duration: 1, delay: 0.95, ease }}
+            className="mt-4 max-w-xl text-[15px]/relaxed text-white/80 sm:mt-5 sm:text-lg/relaxed lg:max-w-[38rem]"
           >
             {agent.shortBio}
           </motion.p>
-        </div>
 
-        {/* Award + social proof row */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.95, ease }}
-          className="mt-12 flex flex-col items-start gap-8 sm:mt-16 sm:flex-row sm:items-center sm:gap-10"
-        >
-          <Laurel>
-            <p className="text-[13px] leading-6 font-medium tracking-tight uppercase">
-              Trusted local
-              <br />
-              <span className="text-base font-semibold">Brampton & GTA</span>
-              <br />
-              <span className="text-xl font-bold">Realtor®</span>
-            </p>
-          </Laurel>
-          {/* <div className="flex items-center gap-5">
-            <div>
-              <CountUp
-                value={agent.homesSold}
-                suffix="+"
-                delay={1}
-                className="block text-5xl font-bold tracking-[-0.04em] sm:text-6xl"
-              />
-              <p className="mt-1 text-lg font-medium tracking-tight uppercase">Homes sold</p>
-            </div>
-            <AvatarGroup className="-space-x-3">
-              {testimonials.slice(0, 3).map((t) => (
-                <Avatar key={t.name} className="size-14 ring-[3px] ring-white sm:size-16">
-                  <AvatarImage src={t.image} alt={t.name} />
-                </Avatar>
-              ))}
-            </AvatarGroup>
-          </div> */}
-        </motion.div>
-
-        {/* Agent card — replaces the template's property search bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 60 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.2, delay: 1.1, ease }}
-          className="relative mt-10 rounded-2xl bg-white p-2.5 text-black shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6)] sm:mt-14"
-        >
-          <div className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-[1.1fr_0.8fr_1.35fr_auto]">
-            <div className="flex items-center gap-4 rounded-xl bg-background p-3 md:col-span-2 xl:col-span-1">
-              <div className="relative size-20 shrink-0 overflow-hidden rounded-lg sm:size-[5.5rem]">
-                <Image src={agent.photo} alt={`${agent.firstName} ${agent.lastName}`} fill sizes="96px" className="object-cover object-[66%_20%]" />
-              </div>
-              <div className="min-w-0">
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <span className="relative flex size-2">
-                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-                    <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-                  </span>
-                  Available this week
-                </p>
-                <p className="mt-0.5 text-xl font-bold tracking-tight sm:text-2xl">
-                  {agent.firstName} {agent.lastName}
-                </p>
-                <p className="truncate text-sm text-muted-foreground">
-                  {agent.title}, {agent.license}
-                </p>
-              </div>
-            </div>
-
-            <ContactTile icon={Call02Icon} label="Call or text" value={agent.phone} href={agent.phoneHref} />
-            <ContactTile icon={Mail01Icon} label="Email" value={agent.email} href={`mailto:${agent.email}`} />
-
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 1.1, ease }}
+            className="mt-6 flex flex-wrap gap-3 sm:mt-8"
+          >
             <Link
               href="/contact"
               className={cn(
-                buttonVariants({ variant: "ink", size: "xl" }),
-                "h-auto min-h-16 rounded-xl px-8 text-lg md:col-span-2 xl:col-span-1"
+                buttonVariants({ variant: "brand", size: "xl" }),
+                "h-12 px-5 sm:h-14 sm:px-6"
               )}
             >
-              <HugeiconsIcon icon={Calendar03Icon} strokeWidth={2} className="size-5!" />
+              <HugeiconsIcon
+                icon={Calendar03Icon}
+                strokeWidth={2}
+                className="hidden size-5! sm:block"
+              />
               Book a Consultation
             </Link>
-          </div>
-        </motion.div>
+            <ButtonLink
+              href="/properties"
+              variant="frame"
+              size="xl"
+              className="h-12 border-white/30 px-5 text-white backdrop-blur-md hover:border-white hover:bg-white hover:text-black sm:h-14 sm:px-6"
+            >
+              <span className="sm:hidden">Listings</span>
+              <span className="hidden sm:inline">Browse Properties</span>
+            </ButtonLink>
+          </motion.div>
+        </div>
+
+        <motion.aside
+          aria-label={`Contact ${fullName}`}
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.2, delay: 1.2, ease }}
+        >
+          <ContactCard />
+        </motion.aside>
       </div>
 
-      {/* Portrait card on large screens */}
-      <motion.div
-        initial={{ opacity: 0, y: 40, rotate: 4 }}
-        animate={{ opacity: 1, y: 0, rotate: 0 }}
-        transition={{ duration: 1.4, delay: 0.9, ease }}
-        className="absolute top-40 right-[max(60px,calc((100vw-1440px)/2+60px))] hidden w-[17rem] xl:block 2xl:w-[19rem]"
-      >
-        <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/20 shadow-2xl">
-          <Image src={agent.photo} alt="" fill sizes="320px" className="object-cover object-[66%_20%]" />
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-5 pt-16">
-            <div className="flex items-center gap-1 text-brand">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <HugeiconsIcon key={i} icon={StarIcon} className="size-4 fill-brand" strokeWidth={1.5} />
-              ))}
-              <span className="ml-1.5 text-sm font-semibold text-white">{agent.rating}</span>
-            </div>
-            <p className="mt-1 text-sm text-white/80">{agent.reviewCount} five-star client reviews</p>
-          </div>
-        </div>
-      </motion.div>
+      <p className="container-x relative pb-4 text-[11px] text-white/45">
+        Brampton City Hall, photo by{" "}
+        <a
+          href="https://commons.wikimedia.org/wiki/File:Brampton_City_Hall_2021.jpg"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline-offset-2 hover:text-white hover:underline"
+        >
+          Canmenwalker
+        </a>
+        ,{" "}
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline-offset-2 hover:text-white hover:underline"
+        >
+          CC BY 4.0
+        </a>
+        , sky tinted
+      </p>
     </section>
   )
 }
 
-function ContactTile({
-  icon,
-  label,
-  value,
-  href,
-}: {
-  icon: typeof Call02Icon
-  label: string
-  value: string
-  href: string
-}) {
+/** Compact strip on phones/tablets, portrait card on desktop. */
+function ContactCard() {
+  const fullName = `${agent.firstName} ${agent.lastName}`
   return (
-    <a
-      href={href}
-      className="group flex min-w-0 items-center gap-4 rounded-xl bg-background p-3 transition-colors duration-300 hover:bg-[#ececec]"
-    >
-      <span className="grid size-14 shrink-0 place-items-center rounded-lg border border-black/10 bg-white transition-colors duration-300 group-hover:border-brand group-hover:bg-brand sm:size-16">
-        <HugeiconsIcon icon={icon} strokeWidth={1.8} className="size-6" />
-      </span>
-      <span className="min-w-0">
-        <span className="block text-base font-semibold tracking-tight sm:text-lg">{label}</span>
-        <span className="block truncate text-base text-muted-foreground sm:text-lg">{value}</span>
-      </span>
-    </a>
+    <div className="rounded-2xl bg-white p-2 text-black shadow-[0_40px_80px_-30px_rgb(0_0_0/0.7)] lg:w-[18rem]">
+      <div className="flex items-center gap-3 lg:block">
+        <div className="relative size-16 shrink-0 overflow-hidden rounded-xl lg:aspect-[16/11] lg:size-auto lg:w-full">
+          <Image
+            src={agent.photo}
+            alt={fullName}
+            fill
+            sizes="(min-width: 1024px) 288px, 64px"
+            className="object-cover object-[66%_20%]"
+          />
+        </div>
+
+        <div className="flex min-w-0 flex-1 items-center gap-3 lg:px-1.5 lg:pt-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-2 text-xs text-muted-foreground sm:text-sm">
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+              </span>
+              Available this week
+            </p>
+            <p className="mt-0.5 truncate text-lg font-bold tracking-tight lg:text-xl">
+              {fullName}
+            </p>
+            <p className="truncate text-xs text-muted-foreground sm:text-sm">
+              {agent.title}, {agent.license}
+            </p>
+          </div>
+          <div className="flex shrink-0 gap-1.5">
+            <a
+              href={agent.phoneHref}
+              aria-label={`Call ${agent.firstName} at ${agent.phone}`}
+              className="grid size-11 place-items-center rounded-lg bg-black text-white transition-colors duration-300 hover:bg-brand hover:text-black lg:size-12"
+            >
+              <HugeiconsIcon
+                icon={Call02Icon}
+                strokeWidth={1.8}
+                className="size-5"
+              />
+            </a>
+            <a
+              href={`mailto:${agent.email}`}
+              aria-label={`Email ${agent.firstName}`}
+              className="grid size-11 place-items-center rounded-lg border border-black/10 bg-background transition-colors duration-300 hover:border-brand hover:bg-brand lg:hidden"
+            >
+              <HugeiconsIcon
+                icon={Mail01Icon}
+                strokeWidth={1.8}
+                className="size-5"
+              />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop: phone + email spelled out under the card */}
+      <div className="mt-2.5 hidden gap-0.5 border-t border-black/5 px-1.5 pt-2.5 pb-1 text-sm lg:grid">
+        <a
+          href={agent.phoneHref}
+          className="font-semibold tracking-tight hover:underline"
+        >
+          {agent.phone}
+        </a>
+        <a
+          href={`mailto:${agent.email}`}
+          className="truncate text-muted-foreground hover:text-black"
+        >
+          {agent.email}
+        </a>
+        {agent.brokerage && (
+          <p className="text-xs text-muted-foreground">{agent.brokerage}</p>
+        )}
+      </div>
+    </div>
   )
 }
