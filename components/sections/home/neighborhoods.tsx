@@ -26,16 +26,16 @@ export function Neighborhoods() {
                 />
               </div>
               <div className="flex flex-col py-1 sm:py-3">
-                <p className="text-sm text-muted-foreground sm:text-base">{n.tagline}</p>
                 <h3 className="mt-2 text-2xl font-bold tracking-[-0.025em] sm:text-[2rem]">{n.name}</h3>
-                <dl className="mt-auto grid grid-cols-2 gap-2 pt-4 text-sm sm:text-base">
-                  <div className="rounded-lg bg-background p-2.5 sm:p-3">
+                <p className="text-sm text-muted-foreground sm:text-base">{n.tagline}</p>
+                <dl className="mt-auto flex flex-wrap gap-x-4 gap-y-0.5 pt-4 text-sm">
+                  <div className="flex gap-1.5">
                     <dt className="text-muted-foreground">Median</dt>
-                    <dd className="font-bold tracking-tight">{n.median}</dd>
+                    <dd className="font-semibold tracking-tight">{n.median}</dd>
                   </div>
-                  <div className="rounded-lg bg-background p-2.5 sm:p-3">
+                  <div className="flex gap-1.5">
                     <dt className="text-muted-foreground">I&apos;ve sold</dt>
-                    <dd className="font-bold tracking-tight">{n.sold} homes</dd>
+                    <dd className="font-semibold tracking-tight">{n.sold} homes</dd>
                   </div>
                 </dl>
                 <span className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold">

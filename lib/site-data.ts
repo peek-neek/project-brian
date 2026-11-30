@@ -1,3 +1,6 @@
+import type { IconSvgElement } from "@hugeicons/react"
+import { Call02Icon, Mail01Icon, Message01Icon, WhatsappIcon } from "@hugeicons/core-free-icons"
+
 /**
  * Central content for the site. Everything Brian-specific lives here so it
  * can be edited in one place. Values marked PLACEHOLDER still need Brian's
@@ -41,6 +44,50 @@ export const agent = {
     "My approach is simple: tell you the truth about the market, build a plan around your timeline, and stay reachable the entire way. Whether you're buying your first townhome or selling the house you raised your family in, you'll always know what happens next and why.",
   ],
 }
+
+/**
+ * Round contact buttons shown in the footer, the header menu and the About
+ * page (components/shared/social-links.tsx). Add, remove or reorder entries
+ * here. `icon` is any icon from @hugeicons/core-free-icons. Web links
+ * (https://…) open in a new tab; tel:, sms: and mailto: links open the app.
+ */
+export type ContactLink = {
+  label: string
+  href: string
+  icon: IconSvgElement
+}
+
+/** Pre-filled wording for the Text, Email and WhatsApp buttons — edit freely. */
+export const contactMessage = {
+  text: `Hi ${agent.firstName}, I found your website and I'd like to talk about buying or selling a home.`,
+  emailSubject: "Real estate enquiry from your website",
+  emailBody: `Hi ${agent.firstName},\n\nI found your website and I'd like to talk about buying or selling a home.\n\nThanks,\n`,
+}
+
+const enc = encodeURIComponent
+
+/** Email link with the pre-filled subject and body — use it anywhere the email address is linked. */
+export const emailHref = `mailto:${agent.email}?subject=${enc(contactMessage.emailSubject)}&body=${enc(contactMessage.emailBody)}`
+
+export const contactLinks: ContactLink[] = [
+  { label: `Call ${agent.phone}`, href: agent.phoneHref, icon: Call02Icon },
+  {
+    label: `Text ${agent.phone}`,
+    // "?&body=" is read by both iOS and Android Messages
+    href: `sms:+14372336790?&body=${enc(contactMessage.text)}`,
+    icon: Message01Icon,
+  },
+  {
+    label: `Email ${agent.email}`,
+    href: emailHref,
+    icon: Mail01Icon,
+  },
+  {
+    label: "WhatsApp",
+    href: `https://wa.me/14372336790?text=${enc(contactMessage.text)}`,
+    icon: WhatsappIcon,
+  },
+]
 
 export const navLinks = [
   { label: "Properties", href: "/properties" },

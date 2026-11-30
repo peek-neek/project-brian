@@ -224,51 +224,96 @@ html.lenis body {
    All cq units resolve against .hero-stage. */
 .hero-stage {
   container: hero-stage / size;
+  /* Matches the tinted sky at the photo's top edge, so the band the photo
+     is lowered by (see --drop) reads as more sky */
+  background: #1d3e7a;
 }
 .hero-box {
   --bw: max(100cqw, 150cqh);
   --bh: max(100cqh, 66.6667cqw);
   /* Focus point: keep x 58% / y 38% of the photo near the stage centre */
   --fx: 0.58;
-  --bl: clamp(calc(100cqw - var(--bw)), calc(50cqw - var(--fx) * var(--bw)), 0px);
-  --bt: clamp(calc(100cqh - var(--bh)), calc(50cqh - 0.38 * var(--bh)), 0px);
+  --bl: clamp(
+    calc(100cqw - var(--bw)),
+    calc(50cqw - var(--fx) * var(--bw)),
+    0px
+  );
+  /* Lower the photo by up to 7% of the stage; the gap above is sky colour */
+  --drop: 7cqh;
+  --bt: clamp(
+    calc(100cqh - var(--bh)),
+    calc(50cqh - 0.38 * var(--bh)),
+    var(--drop)
+  );
   position: absolute;
   width: var(--bw);
   height: var(--bh);
   left: var(--bl);
   top: var(--bt);
+
+  /* ── Name settings ─────────────────────────────────────────────────
+     --name-size    font size of the giant name
+     --name-bottom  baseline height, measured up from the photo's bottom
+                    edge (bigger % = name sits higher)
+     Units: cqw = % of screen width, var(--bh) = photo height.        */
+
+  /* Phone (under 640px) — two stacked lines, "MACISAAC" sized so its last
+     letter just tucks behind the clock tower; capped by height so it
+     clears the header */
+  --name-size: min(
+    calc((100cqw - 0.078 * var(--bw)) / 4.95),
+    calc(var(--bh) * 0.115)
+  );
+  --name-bottom: 68.5%;
 }
-/* Wide screens: one line across the photo in photo units, baseline just
-   under the roofline so the roofs and the clock tower sit in front of it */
+@media (min-width: 640px) {
+  .hero-box {
+    /* Tablet (640px and up, plus any portrait screen) — two stacked lines,
+       larger than phone; capped by height so it clears the header */
+    --name-size: min(16cqw, calc(var(--bh) * 0.14));
+    --name-bottom: 67%;
+  }
+}
+@media (min-width: 1024px) and (orientation: landscape) {
+  .hero-box {
+    /* Desktop (1024px and up, landscape) — one line across the photo,
+       fitted to the visible width */
+    --name-size: min(calc(var(--bw) * 0.113), calc(94cqw / 8.32));
+    --name-bottom: 67.5%;
+  }
+}
+
+/* Desktop: one line. Positioned from the visible window (between 4:3 and
+   3:2 the box is wider than the screen); at 3:2 and wider window and box
+   match, so the photo alignment holds. */
 .hero-name-wide {
   position: absolute;
-  /* Fit the visible window: between 4:3 and 3:2 the box is wider than the
-     screen, so set position and size from the window, not the box. At 3:2
-     and wider both are the same, so the photo alignment holds. */
   left: calc(var(--bl) * -1 + 3cqw);
   width: 94cqw;
-  bottom: 64.5%;
-  font-size: min(calc(var(--bw) * 0.113), calc(94cqw / 8.32));
+  bottom: var(--name-bottom);
+  font-size: var(--name-size);
 }
-/* Tall screens: the tower is too wide to cut through a phone-sized name, so
-   the photo shifts until the tower stands at the right edge (photo x 72.5–80%,
-   with a sliver of its right side cropped) and the name stacks on two
-   centred lines. "MACISAAC" is sized so its last letter just tucks behind
-   the tower, and the baseline sits on the roofline. */
+/* Phone + tablet (and portrait screens): the tower is too wide to cut through a narrow-screen
+   name, so the photo shifts until the tower stands at the right edge
+   (photo x 72.5–80%, a sliver of its right side cropped) and the name
+   stacks on two centred lines. */
 .hero-name-tall {
   position: absolute;
   left: calc(var(--bl) * -1);
   width: 100cqw;
-  bottom: 66.5%;
-  /* Width rule tucks the last letter behind the tower; the height cap keeps
-     the two lines clear of the header on squarish tablet windows. */
-  font-size: min(calc((100cqw - 0.078 * var(--bw)) / 4.95), calc(var(--bh) * 0.115));
+  bottom: var(--name-bottom);
+  font-size: var(--name-size);
   display: none;
 }
-@container hero-stage (aspect-ratio < 4 / 3) {
+/* Stacked layout: everything that isn't a landscape desktop */
+@media (max-width: 1023.98px), (orientation: portrait) {
   .hero-box {
     /* Tower's right edge lands 1.6% of the photo width past the screen edge */
-    --bl: clamp(calc(100cqw - var(--bw)), calc(100cqw - 0.784 * var(--bw)), 0px);
+    --bl: clamp(
+      calc(100cqw - var(--bw)),
+      calc(100cqw - 0.784 * var(--bw)),
+      0px
+    );
   }
   .hero-name-wide {
     display: none;

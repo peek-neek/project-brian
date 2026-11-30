@@ -9,6 +9,7 @@ import { Representation } from "@/components/sections/home/representation"
 import { Neighborhoods } from "@/components/sections/home/neighborhoods"
 import { Insights } from "@/components/sections/home/insights"
 import { ContactSection } from "@/components/sections/contact-section"
+import { ProcessTrack } from "@/components/shared/process-track"
 
 export default function HomePage() {
   return (
@@ -18,10 +19,11 @@ export default function HomePage() {
       <FeaturedListings />
       <Approach />
       <ServicesStrip />
-      <SmarterWay />
-      <Testimonials />
-      <Representation />
+      {/* <SmarterWay /> */}
+      <ProcessTrack />
       <Neighborhoods />
+      <Testimonials />
+      {/* <Representation /> */}
       <Insights />
       <ContactSection />
     </>

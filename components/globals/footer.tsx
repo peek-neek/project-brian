@@ -6,7 +6,7 @@ import { SocialLinks } from "@/components/shared/social-links"
 import { ButtonLink } from "@/components/shared/button-link"
 import { RevealText } from "@/components/motion/reveal-text"
 import { FadeIn } from "@/components/motion/fade-in"
-import { agent, navLinks } from "@/lib/site-data"
+import { agent, emailHref, navLinks } from "@/lib/site-data"
 
 const extraLinks = [
   { label: "Home Valuation", href: "/contact?topic=valuation" },
@@ -79,7 +79,7 @@ export default function Footer() {
               <a href={agent.phoneHref} className="text-2xl font-bold tracking-tight transition-colors hover:text-brand sm:text-3xl">
                 {agent.phone}
               </a>
-              <a href={`mailto:${agent.email}`} className="text-lg text-white/75 transition-colors hover:text-brand">
+              <a href={emailHref} className="text-lg text-white/75 transition-colors hover:text-brand">
                 {agent.email}
               </a>
             </div>

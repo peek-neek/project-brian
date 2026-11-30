@@ -247,16 +247,16 @@ export default function Header() {
                     ))}
                   </Accordion>
 
-                  <div className="flex items-center justify-between gap-3 px-1 py-4">
-                    <a href={agent.phoneHref} className="text-sm font-semibold tracking-tight hover:underline">
+                  <div className="flex items-center justify-center gap-3 px-1 py-4">
+                    {/* <a href={agent.phoneHref} className="text-sm font-semibold tracking-tight hover:underline">
                       {agent.phone}
-                    </a>
+                    </a> */}
                     <SocialLinks size="sm" />
                   </div>
 
-                  <ButtonLink href="/contact" className="w-full justify-between" onClick={() => setOpen(false)}>
+                  {/* <ButtonLink href="/contact" className="w-full justify-between" onClick={() => setOpen(false)}>
                     Let&apos;s Talk
-                  </ButtonLink>
+                  </ButtonLink> */}
                 </motion.div>
               )}
             </AnimatePresence>

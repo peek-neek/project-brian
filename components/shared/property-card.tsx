@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 export function PropertyCard({ listing, className, priority }: { listing: Listing; className?: string; priority?: boolean }) {
   return (
     <Link href={`/properties/${listing.slug}`} className={cn("group block", className)}>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl sm:aspect-[1.43]">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-t-2xl sm:aspect-[1.43]">
         <Image
           src={listing.image}
           alt={listing.title}
@@ -21,10 +21,11 @@ export function PropertyCard({ listing, className, priority }: { listing: Listin
         />
         <Badge
           className={cn(
-            "absolute top-4 left-4 h-auto rounded-md px-4 py-2.5 text-[15px] font-medium tracking-tight shadow-sm sm:text-base",
+            "absolute top-4 left-4 h-auto gap-2 rounded-md px-4 py-2.5 text-[15px] font-medium tracking-tight shadow-sm sm:text-base",
             listing.status === "Sold" ? "bg-black text-white" : "bg-white text-black"
           )}
         >
+          <StatusDot sold={listing.status === "Sold"} />
           {listing.status}
         </Badge>
         {/* Frosted strip at the bottom like the template */}
@@ -46,7 +47,7 @@ export function PropertyCard({ listing, className, priority }: { listing: Listin
           </span>
         </div>
       </div>
-      <div className="mt-2 flex items-center justify-between gap-4 rounded-2xl bg-white p-4 sm:p-5">
+      <div className="mt-2 flex items-center justify-between gap-4 rounded-b-2xl bg-white p-4 sm:p-5">
         <div className="min-w-0">
           <h3 className="truncate text-xl font-medium tracking-[-0.02em] transition-colors sm:text-[1.75rem]">
             {listing.title}
@@ -61,5 +62,16 @@ export function PropertyCard({ listing, className, priority }: { listing: Listin
         </span>
       </div>
     </Link>
+  )
+}
+
+/** Solid red for sold listings, pulsing green for active ones (for sale / for lease). */
+function StatusDot({ sold }: { sold: boolean }) {
+  if (sold) return <span aria-hidden className="size-2 shrink-0 rounded-full bg-red-500" />
+  return (
+    <span aria-hidden className="relative flex size-2 shrink-0">
+      <span className="absolute inline-flex size-full rounded-full bg-emerald-500 opacity-60 motion-safe:animate-ping" />
+      <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+    </span>
   )
 }

@@ -48,7 +48,10 @@ export function RotatingWord({
       <AnimatePresence mode="wait" initial>
         <motion.span
           key={words[index]}
-          className="inline-block will-change-transform"
+          // The blur filter clips painting to this box, so extend the box below
+          // the baseline (pb) and cancel it in layout (-mb) to keep descenders
+          // like g, p and y from being cut off
+          className="mb-[-0.2em] inline-block pb-[0.2em] will-change-transform"
           initial={{ y: "0.45em", opacity: 0, filter: "blur(8px)" }}
           animate={{
             y: "0em",

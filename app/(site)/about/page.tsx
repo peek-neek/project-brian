@@ -32,8 +32,8 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
-        title={`Meet ${agent.firstName}`}
-        description={`${agent.title} serving ${agent.serviceArea} for over ${agent.yearsExperience} years.`}
+        title={`Meet ${agent.firstName} ${agent.lastName}`}
+        description={`${agent.firstName} is serving ${agent.serviceArea} for over ${agent.yearsExperience} years.`}
         image="/images/house-6.jpg"
         crumbs={[{ label: "About" }]}
       />

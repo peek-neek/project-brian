@@ -2,14 +2,9 @@
 
 import { useEffect, useState } from "react"
 import Image from "next/image"
-import Link from "next/link"
 import { motion } from "motion/react"
 import { HugeiconsIcon } from "@hugeicons/react"
-import {
-  Calendar03Icon,
-  Call02Icon,
-  Mail01Icon,
-} from "@hugeicons/core-free-icons"
+import { Call02Icon, Mail01Icon } from "@hugeicons/core-free-icons"
 
 import { RevealText } from "@/components/motion/reveal-text"
 import { RotatingWord } from "@/components/motion/rotating-word"
@@ -76,6 +71,12 @@ export function Hero() {
                 background:
                   "linear-gradient(to bottom, #2b4f86 0%, #3f6fae 30%, #5b8fc9 50%, #9fc2e4 78%)",
               }}
+            />
+
+            {/* Blend the photo's top edge into the sky-coloured band above it */}
+            <div
+              aria-hidden
+              className="absolute inset-x-0 top-0 h-[14%] bg-gradient-to-b from-[#1d3e7a] to-transparent"
             />
 
             {/* 2. Giant name — rises from behind the roofline on load, then sinks
@@ -177,20 +178,18 @@ export function Hero() {
             transition={{ duration: 1, delay: 1.1, ease }}
             className="mt-6 flex flex-wrap gap-3 sm:mt-8"
           >
-            <Link
-              href="/contact"
+            <a
+              href={agent.phoneHref}
+              aria-label={`Call ${agent.firstName} at ${agent.phone}`}
               className={cn(
                 buttonVariants({ variant: "brand", size: "xl" }),
                 "h-12 px-5 sm:h-14 sm:px-6"
               )}
             >
-              <HugeiconsIcon
-                icon={Calendar03Icon}
-                strokeWidth={2}
-                className="hidden size-5! sm:block"
-              />
-              Book a Consultation
-            </Link>
+              <HugeiconsIcon icon={Call02Icon} strokeWidth={2} className="size-5!" />
+              <span className="sm:hidden">Call {agent.firstName}</span>
+              <span className="hidden sm:inline">Call {agent.phone}</span>
+            </a>
             <ButtonLink
               href="/properties"
               variant="frame"
@@ -203,14 +202,14 @@ export function Hero() {
           </motion.div>
         </div>
 
-        <motion.aside
+        {/* <motion.aside
           aria-label={`Contact ${fullName}`}
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, delay: 1.2, ease }}
         >
           <ContactCard />
-        </motion.aside>
+        </motion.aside> */}
       </div>
 
       <p className="container-x relative pb-4 text-[11px] text-white/45">

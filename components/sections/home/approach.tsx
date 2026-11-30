@@ -15,7 +15,7 @@ export function Approach() {
   return (
     <section className="container-x pb-24 sm:pb-32">
       <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-24">
-        <FadeIn className="relative" y={60}>
+        {/* <FadeIn className="relative" y={60}>
           <ParallaxImage
             src="/images/on-porch.jpg"
             alt="A two-storey family home with a front porch"
@@ -51,9 +51,10 @@ export function Approach() {
               </div>
             </div>
           </FadeIn>
-        </FadeIn>
+        </FadeIn> */}
 
-        <div>
+        {/* Text leads on phone/tablet; on desktop it sits right of the photo */}
+        <div className="order-first lg:order-last">
           <RevealText text={["Local Expertise,", "Modern Approach"]} className="text-h2" />
           <FadeIn delay={0.15} y={24}>
             <p className="mt-6 text-lg/relaxed text-muted-foreground">
